@@ -89,7 +89,7 @@ export const inboxAdd = defineAgentTool({
       workspaceId: agent.workspaceId,
       cwd: agent.cwd,
     })
-    await notifyNew(item, updated)
+    void notifyNew(item, updated)
     return {
       text: `${updated ? "Updated" : "Added"} inbox item ${item.id}. The person's choice will arrive as a new message in this chat.`,
       structuredContent: { id: item.id, updated },

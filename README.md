@@ -37,6 +37,8 @@ paseo plugin install "$PWD"
 paseo plugin reload paseo-inbox
 ```
 
+`npm test` needs Node 22.18 or newer (it runs the `.ts` tests directly with Node's type stripping).
+
 ## License
 
 MIT
