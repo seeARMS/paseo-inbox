@@ -16,12 +16,30 @@ export function setNotifications(next: Notifications | undefined) {
   notifications = next
 }
 
-export async function notifyNewItem(
+export type NotifyMode = "push" | "silent"
+
+/** Push for a new item, or when a refresh changes the title or the buttons. */
+export function pushReason(
+  previous: InboxItem | undefined,
+  item: InboxItem,
+  notify: NotifyMode | undefined
+) {
+  if (notify === "silent") return false
+  if (!previous) return true
+  return (
+    previous.title !== item.title ||
+    JSON.stringify(previous.actions.map((a) => [a.label, a.message])) !==
+      JSON.stringify(item.actions.map((a) => [a.label, a.message]))
+  )
+}
+
+export async function notifyItem(
   sender: Notifications | undefined,
   item: InboxItem,
-  updated: boolean
+  previous: InboxItem | undefined,
+  notify?: NotifyMode
 ) {
-  if (updated || !sender) return
+  if (!sender || !pushReason(previous, item, notify)) return
   const body =
     item.agentTitle?.trim() ||
     item.body.split("\n").find((line) => line.trim())?.trim() ||
@@ -30,7 +48,7 @@ export async function notifyNewItem(
     await sender.send({
       title: item.title,
       body,
-      key: `inbox:${item.id}`,
+      key: `inbox:${item.id}:${item.revision}`,
       open: { type: "agent", agentId: item.agentId },
     })
   } catch (error) {
@@ -38,6 +56,10 @@ export async function notifyNewItem(
   }
 }
 
-export function notifyNew(item: InboxItem, updated: boolean) {
-  return notifyNewItem(notifications, item, updated)
+export function notifyChanged(
+  item: InboxItem,
+  previous: InboxItem | undefined,
+  notify?: NotifyMode
+) {
+  return notifyItem(notifications, item, previous, notify)
 }

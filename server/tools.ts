@@ -1,7 +1,7 @@
 import { defineAgentTool } from "@getpaseo/plugin/server"
 import { z } from "zod"
 import type { InboxItem } from "../shared/inbox"
-import { notifyNew } from "./notify"
+import { notifyChanged } from "./notify"
 import { add, findItem, list, resolve } from "./store"
 
 export const INBOX_INSTRUCTIONS = `## Inbox
@@ -21,6 +21,8 @@ chat. The item appears in the person's Inbox in Paseo.
   want to edit a reply instead; it is pre-filled in your chat.
 - Pass a stable \`dedupeKey\` (such as "follow-up:jane@acme.com") when a later run
   might raise the same item, so it updates the open item instead of adding another.
+- Use \`notify: "silent"\` for FYI items that need no quick answer (digests,
+  reports): they are filed or updated with no push.
 - Only ask for what you can't find out yourself. If you can check a fact (in
   the browser, a CRM, an API), check it instead of asking.
 - After filing, end your turn or continue with other work. Do not wait or poll.
@@ -74,9 +76,15 @@ export const inboxAdd = defineAgentTool({
       .optional()
       .describe("Pre-filled in your chat when the person chooses Edit"),
     dedupeKey: z.string().max(200).optional(),
+    notify: z
+      .enum(["push", "silent"])
+      .optional()
+      .describe(
+        'Default "push": a push goes out for a new item and when a refresh changes the title or actions. Use "silent" for FYI items that need no quick answer (digests, reports).'
+      ),
   }),
   async execute(input, { agent }) {
-    const { item, updated } = await add({
+    const { item, updated, previous } = await add({
       title: input.title,
       body: input.body,
       source: input.source ?? null,
@@ -89,7 +97,7 @@ export const inboxAdd = defineAgentTool({
       workspaceId: agent.workspaceId,
       cwd: agent.cwd,
     })
-    void notifyNew(item, updated)
+    void notifyChanged(item, previous, input.notify)
     return {
       text: `${updated ? "Updated" : "Added"} inbox item ${item.id}. The person's choice will arrive as a new message in this chat.`,
       structuredContent: { id: item.id, updated },

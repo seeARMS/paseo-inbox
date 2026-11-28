@@ -26,7 +26,7 @@ Agents get `inbox_add`, `inbox_list` and `inbox_resolve` automatically. To contr
 
 A button press arrives in the agent's chat as a message starting with `[Inbox: <title>]`.
 
-A new item sends a push notification on Paseo 0.18+ (nothing on older versions). Mute it under Settings → Notifications.
+A new item sends a push notification on Paseo 0.18+ (nothing on older versions). A refresh with the same `dedupeKey` pushes again only when the title or the buttons change. Pass `notify: "silent"` to `inbox_add` for no push. Mute it under Settings → Notifications.
 
 ## Development
 

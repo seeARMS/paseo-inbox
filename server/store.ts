@@ -84,7 +84,7 @@ export interface NewItem {
 
 /** Adds an item, or refreshes the open item with the same dedupe key. */
 export function add(input: NewItem) {
-  return mutate((current) => {
+  return mutate<{ item: InboxItem; updated: boolean; previous?: InboxItem }>((current) => {
     const now = new Date().toISOString()
     const actions = input.actions.map((action, index) => ({
       ...action,
@@ -106,7 +106,7 @@ export function add(input: NewItem) {
       }
       return {
         next: current.map((other) => (other.id === existing.id ? item : other)),
-        result: { item, updated: true },
+        result: { item, updated: true, previous: existing },
       }
     }
     const item: InboxItem = {
@@ -120,7 +120,7 @@ export function add(input: NewItem) {
       deliveryError: null,
       revision: 0,
     }
-    return { next: [item, ...current], result: { item, updated: false } }
+    return { next: [item, ...current], result: { item, updated: false, } }
   })
 }
 
