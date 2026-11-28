@@ -82,9 +82,15 @@ export interface NewItem {
   cwd: string | null
 }
 
+export interface AddResult {
+  item: InboxItem
+  updated: boolean
+  previous?: InboxItem
+}
+
 /** Adds an item, or refreshes the open item with the same dedupe key. */
 export function add(input: NewItem) {
-  return mutate((current) => {
+  return mutate<AddResult>((current) => {
     const now = new Date().toISOString()
     const actions = input.actions.map((action, index) => ({
       ...action,
@@ -106,7 +112,7 @@ export function add(input: NewItem) {
       }
       return {
         next: current.map((other) => (other.id === existing.id ? item : other)),
-        result: { item, updated: true },
+        result: { item, updated: true, previous: existing },
       }
     }
     const item: InboxItem = {

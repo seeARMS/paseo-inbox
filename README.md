@@ -26,6 +26,8 @@ Agents get `inbox_add`, `inbox_list` and `inbox_resolve` automatically. To contr
 
 A button press arrives in the agent's chat as a message starting with `[Inbox: <title>]`.
 
+A new item sends a push notification on Paseo 0.18+ (nothing on older versions). A refresh with the same `dedupeKey` pushes again only when the title or the buttons change. Pass `notify: "silent"` to `inbox_add` for no push. Mute it under Settings → Notifications.
+
 ## Development
 
 ```bash
@@ -34,6 +36,8 @@ npm run typecheck
 paseo plugin install "$PWD"
 paseo plugin reload paseo-inbox
 ```
+
+`npm test` needs Node 22.18 or newer (it runs the `.ts` tests directly with Node's type stripping).
 
 ## License
 
